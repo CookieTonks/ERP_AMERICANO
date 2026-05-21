@@ -25,7 +25,7 @@
             </h2>
             <p class="lg-brand-blurb">
                 Jugadores, tutores, cargos, torneos y partidos en un solo sistema.
-                Diseñado para tutores y administradores.
+                Diseñado para tutores y administradores!
             </p>
         </div>
 
