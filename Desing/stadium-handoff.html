@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Stadium · Handoff de estilos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="stylesheet" href="stadium.css" />
+
+<style>
+  /* Page chrome — NOT part of the design system, just the docs layout */
+  :root {
+    --doc-bg: #f0eee9;
+    --doc-fg: #29261b;
+    --doc-muted: #6b6655;
+    --doc-line: #d8d3c0;
+    --doc-panel: #fbf8f0;
+    --doc-code-bg: #0c0c0d;
+    --doc-code-fg: #e5e5e5;
+  }
+  html, body { margin: 0; padding: 0; background: var(--doc-bg); color: var(--doc-fg);
+    font-family: 'Manrope', system-ui, sans-serif; font-size: 14px; line-height: 1.5; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .doc {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  .doc-hd { display:flex; justify-content:space-between; align-items:end; gap: 24px; margin-bottom: 48px;
+            padding-bottom: 24px; border-bottom: 1px solid var(--doc-line); }
+  .doc-eyebrow { font: 700 11px 'JetBrains Mono', monospace; letter-spacing: 0.18em;
+                 color: var(--doc-muted); text-transform: uppercase; }
+  .doc-title { font: 400 56px 'Anton', sans-serif; letter-spacing: 0.02em;
+               line-height: 0.95; text-transform: uppercase; margin: 8px 0 4px; }
+  .doc-sub { color: var(--doc-muted); font-size: 15px; max-width: 60ch; }
+  .doc-theme-toggle {
+    display: inline-flex; gap: 4px;
+    padding: 4px;
+    background: rgba(0,0,0,.05);
+    border-radius: 8px;
+    font: 600 12px 'Manrope', sans-serif;
+  }
+  .doc-theme-toggle button {
+    appearance: none; border: 0; background: transparent;
+    padding: 6px 12px; border-radius: 5px; cursor: pointer;
+    font: inherit; color: var(--doc-muted);
+  }
+  .doc-theme-toggle button.active {
+    background: #fff; color: var(--doc-fg);
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  }
+
+  h2.doc-h2 { font: 700 11px 'JetBrains Mono', monospace; letter-spacing: 0.2em;
+              text-transform: uppercase; color: var(--doc-muted); margin: 56px 0 4px; }
+  h2.doc-h2 small { color: var(--doc-fg); margin-right: 10px; font-weight: 700; }
+  h3.doc-h3 { font: 700 26px 'Anton', sans-serif; letter-spacing: 0.02em;
+              text-transform: uppercase; margin: 0 0 24px; padding-bottom: 16px;
+              border-bottom: 1px solid var(--doc-line); }
+
+  h4.doc-h4 { font: 600 14px 'Manrope', sans-serif; margin: 32px 0 12px;
+              padding-top: 12px; }
+
+  p.doc-p { color: var(--doc-muted); max-width: 65ch; margin: 0 0 16px; }
+
+  /* Color swatches */
+  .doc-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .doc-swatches.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .doc-swatches.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .doc-sw {
+    background: var(--doc-panel);
+    border: 1px solid var(--doc-line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .doc-sw-chip { height: 76px; }
+  .doc-sw-body { padding: 10px 12px; }
+  .doc-sw-label { font: 600 13px 'Manrope'; }
+  .doc-sw-var { font: 500 11px 'JetBrains Mono'; color: var(--doc-muted); margin-top: 2px; }
+  .doc-sw-hex { font: 500 11px 'JetBrains Mono'; color: var(--doc-muted); margin-top: 1px; }
+
+  /* Type specimens */
+  .doc-type {
+    background: var(--doc-panel);
+    border: 1px solid var(--doc-line);
+    border-radius: 10px;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .doc-type + .doc-type { margin-top: 12px; }
+  .doc-type-meta { font: 500 11px 'JetBrains Mono'; color: var(--doc-muted); line-height: 1.6; }
+  .doc-type-meta b { color: var(--doc-fg); font-weight: 700; display: block; font-size: 13px; }
+  .doc-type-spec { color: var(--doc-fg); }
+
+  /* Component card */
+  .doc-comp {
+    background: var(--doc-panel);
+    border: 1px solid var(--doc-line);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .doc-comp-hd {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--doc-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .doc-comp-name { font: 700 14px 'Manrope'; }
+  .doc-comp-cls { font: 500 11px 'JetBrains Mono'; color: var(--doc-muted); }
+  .doc-comp-preview {
+    background: var(--sd-bg);
+    padding: 32px;
+    display: grid;
+    place-items: center;
+    min-height: 120px;
+  }
+  .doc-comp-preview.flush { padding: 0; }
+  .doc-comp-preview.flush > * { width: 100%; }
+  .doc-comp-code {
+    background: var(--doc-code-bg);
+    color: var(--doc-code-fg);
+    padding: 18px 20px;
+    font: 500 12px/1.55 'JetBrains Mono', monospace;
+    overflow-x: auto;
+  }
+  .doc-comp-code pre { margin: 0; white-space: pre; }
+  .doc-comp-code .k { color: #f87171; }   /* keyword/tag */
+  .doc-comp-code .a { color: #fbbf24; }   /* attr */
+  .doc-comp-code .s { color: #86efac; }   /* string */
+  .doc-comp-code .c { color: #71717a; }   /* comment */
+
+  /* Generic code block */
+  .doc-code {
+    background: var(--doc-code-bg);
+    color: var(--doc-code-fg);
+    padding: 18px 20px;
+    font: 500 12px/1.55 'JetBrains Mono', monospace;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 0 0 16px;
+  }
+  .doc-code pre { margin: 0; white-space: pre; }
+
+  .doc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* TOC */
+  .doc-toc {
+    background: var(--doc-panel);
+    border: 1px solid var(--doc-line);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 0 0 56px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 24px;
+    font: 500 13px 'Manrope';
+  }
+  .doc-toc a {
+    color: var(--doc-fg);
+    text-decoration: none;
+    padding: 6px 0;
+    display: flex;
+    gap: 10px;
+  }
+  .doc-toc a:hover { color: #dc2626; }
+  .doc-toc-num { font: 700 10px 'JetBrains Mono'; color: var(--doc-muted); }
+
+  /* Footer note */
+  .doc-note {
+    margin-top: 24px;
+    padding: 12px 16px;
+    background: rgba(220,38,38,.06);
+    border-left: 3px solid #dc2626;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--doc-fg);
+  }
+  .doc-note b { font-weight: 700; }
+  .doc-note code { font: 500 12px 'JetBrains Mono'; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 3px; }
+
+  /* Components rendered inside .doc-comp-preview need a min-height host */
+  .doc-stage {
+    width: 100%;
+    background: var(--sd-bg);
+    color: var(--sd-fg);
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<main class="doc">
+
+<!-- ─── HEADER ─────────────────────────────────────────────── -->
+<header class="doc-hd">
+  <div>
+    <div class="doc-eyebrow">Stadium · ERP Futbol Americano</div>
+    <h1 class="doc-title">Handoff de estilos</h1>
+    <p class="doc-sub">
+      Sistema visual completo del Dashboard Stadium. Tokens, tipografía y componentes
+      listos para portar. Todo el CSS vive en <code>stadium.css</code> y usa CSS custom
+      properties — cambia colores del equipo o tema sin tocar componentes.
+    </p>
+  </div>
+  <div class="doc-theme-toggle" id="theme-toggle">
+    <button class="active" data-theme="light">☀ Claro</button>
+    <button data-theme="dark">☾ Oscuro</button>
+  </div>
+</header>
+
+<!-- ─── TOC ────────────────────────────────────────────────── -->
+<nav class="doc-toc">
+  <a href="#tokens">    <span class="doc-toc-num">01</span><span>Tokens / variables CSS</span></a>
+  <a href="#color">     <span class="doc-toc-num">02</span><span>Paleta</span></a>
+  <a href="#type">      <span class="doc-toc-num">03</span><span>Tipografía</span></a>
+  <a href="#sidebar">   <span class="doc-toc-num">04</span><span>Sidebar</span></a>
+  <a href="#topbar">    <span class="doc-toc-num">05</span><span>Topbar</span></a>
+  <a href="#kpi">       <span class="doc-toc-num">06</span><span>KPI cards</span></a>
+  <a href="#card">      <span class="doc-toc-num">07</span><span>Card base</span></a>
+  <a href="#chart">     <span class="doc-toc-num">08</span><span>Gráfica W/L/D</span></a>
+  <a href="#match">     <span class="doc-toc-num">09</span><span>Lista de partidos</span></a>
+  <a href="#payments">  <span class="doc-toc-num">10</span><span>Lista de pagos</span></a>
+  <a href="#overdue">   <span class="doc-toc-num">11</span><span>Card de vencidos</span></a>
+  <a href="#badges">    <span class="doc-toc-num">12</span><span>Badges de estatus</span></a>
+  <a href="#tailwind">  <span class="doc-toc-num">13</span><span>Tailwind config</span></a>
+</nav>
+
+<!-- ─── 01 TOKENS ──────────────────────────────────────────── -->
+<section id="tokens">
+<h2 class="doc-h2"><small>01</small> Tokens · cómo se usan</h2>
+<h3 class="doc-h3">Variables CSS — el centro del sistema</h3>
+<p class="doc-p">
+  Todo el sistema se mueve desde CSS custom properties. Cambia <code>--sd-primary</code>
+  y todo el accent del equipo se recolorea. Cambia <code>[data-theme="dark"]</code> en
+  el <code>&lt;html&gt;</code> y todo el sistema cambia a modo oscuro.
+</p>
+
+<div class="doc-code"><pre><span class="c">/* En :root o en tu archivo de tokens */</span>
+<span class="k">:root</span> {
+  <span class="c">/* Colores del equipo — sobrescribir por tenant */</span>
+  <span class="a">--sd-primary</span>:   <span class="s">#dc2626</span>;  <span class="c">/* CTAs, "ganados", crest */</span>
+  <span class="a">--sd-secondary</span>: <span class="s">#1e293b</span>;  <span class="c">/* "empates", avatar */</span>
+
+  <span class="c">/* Fuentes */</span>
+  <span class="a">--sd-font-display</span>: <span class="s">'Anton'</span>, sans-serif;
+  <span class="a">--sd-font-ui</span>:      <span class="s">'Manrope'</span>, sans-serif;
+  <span class="a">--sd-font-mono</span>:    <span class="s">'JetBrains Mono'</span>, monospace;
+
+  <span class="c">/* Surface (light) */</span>
+  <span class="a">--sd-fg</span>:    <span class="s">#0c0c0d</span>;
+  <span class="a">--sd-bg</span>:    <span class="s">#f5f4f0</span>;
+  <span class="a">--sd-panel</span>: <span class="s">#ffffff</span>;
+  <span class="a">--sd-line</span>:  <span class="s">#e6e3da</span>;
+  <span class="a">--sd-muted</span>: <span class="s">#6b6963</span>;
+}
+
+<span class="k">[data-theme="dark"]</span> {
+  <span class="a">--sd-fg</span>:    <span class="s">#f5f5f4</span>;
+  <span class="a">--sd-bg</span>:    <span class="s">#0a0a0b</span>;
+  <span class="a">--sd-panel</span>: <span class="s">#111113</span>;
+  <span class="a">--sd-line</span>:  <span class="s">#1d1d20</span>;
+  <span class="a">--sd-muted</span>: <span class="s">#7a7a82</span>;
+}</pre></div>
+
+<h4 class="doc-h4">Multi-tenant: colores por equipo</h4>
+<p class="doc-p">
+  Para que cada equipo tenga sus colores, scopea las variables en el contenedor del tenant
+  (server-side desde el ERP, no hardcoded en CSS):
+</p>
+<div class="doc-code"><pre><span class="k">&lt;body</span> <span class="a">style</span>=<span class="s">"--sd-primary:#16a34a; --sd-secondary:#fde047"</span><span class="k">&gt;</span>
+  <span class="c">&lt;!-- todo el dashboard se recolorea --&gt;</span>
+<span class="k">&lt;/body&gt;</span></pre></div>
+
+<div class="doc-note">
+  <b>Nota:</b> Los colores de estatus (ganado/perdido/empate/pendiente) son del sistema,
+  <em>no</em> del equipo. Aunque el color del equipo sea rojo, "perdido" sigue siendo rojo
+  semántico (<code>--sd-status-lost</code>). No los confundas.
+</div>
+</section>
+
+<!-- ─── 02 COLORS ──────────────────────────────────────────── -->
+<section id="color">
+<h2 class="doc-h2"><small>02</small> Paleta</h2>
+<h3 class="doc-h3">Surfaces · Brand · Estatus</h3>
+
+<h4 class="doc-h4">Marca del equipo (tweakable)</h4>
+<div class="doc-swatches">
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#dc2626"></div><div class="doc-sw-body"><div class="doc-sw-label">Primario</div><div class="doc-sw-var">--sd-primary</div><div class="doc-sw-hex">#dc2626</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#1e293b"></div><div class="doc-sw-body"><div class="doc-sw-label">Secundario</div><div class="doc-sw-var">--sd-secondary</div><div class="doc-sw-hex">#1e293b</div></div></div>
+</div>
+
+<h4 class="doc-h4">Surfaces — modo claro</h4>
+<div class="doc-swatches">
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#0c0c0d"></div><div class="doc-sw-body"><div class="doc-sw-label">Foreground</div><div class="doc-sw-var">--sd-fg</div><div class="doc-sw-hex">#0c0c0d</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#f5f4f0"></div><div class="doc-sw-body"><div class="doc-sw-label">Background</div><div class="doc-sw-var">--sd-bg</div><div class="doc-sw-hex">#f5f4f0</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#ffffff;border-bottom:1px solid #e6e3da"></div><div class="doc-sw-body"><div class="doc-sw-label">Panel / card</div><div class="doc-sw-var">--sd-panel</div><div class="doc-sw-hex">#ffffff</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#e6e3da"></div><div class="doc-sw-body"><div class="doc-sw-label">Línea</div><div class="doc-sw-var">--sd-line</div><div class="doc-sw-hex">#e6e3da</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#6b6963"></div><div class="doc-sw-body"><div class="doc-sw-label">Muted</div><div class="doc-sw-var">--sd-muted</div><div class="doc-sw-hex">#6b6963</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#0c0c0d"></div><div class="doc-sw-body"><div class="doc-sw-label">Sidebar bg</div><div class="doc-sw-var">--sd-side-bg</div><div class="doc-sw-hex">#0c0c0d</div></div></div>
+</div>
+
+<h4 class="doc-h4">Surfaces — modo oscuro</h4>
+<div class="doc-swatches">
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#f5f5f4"></div><div class="doc-sw-body"><div class="doc-sw-label">Foreground</div><div class="doc-sw-var">--sd-fg (dark)</div><div class="doc-sw-hex">#f5f5f4</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#0a0a0b"></div><div class="doc-sw-body"><div class="doc-sw-label">Background</div><div class="doc-sw-var">--sd-bg (dark)</div><div class="doc-sw-hex">#0a0a0b</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#111113"></div><div class="doc-sw-body"><div class="doc-sw-label">Panel</div><div class="doc-sw-var">--sd-panel (dark)</div><div class="doc-sw-hex">#111113</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#1d1d20"></div><div class="doc-sw-body"><div class="doc-sw-label">Línea</div><div class="doc-sw-var">--sd-line (dark)</div><div class="doc-sw-hex">#1d1d20</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#7a7a82"></div><div class="doc-sw-body"><div class="doc-sw-label">Muted</div><div class="doc-sw-var">--sd-muted (dark)</div><div class="doc-sw-hex">#7a7a82</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#070708"></div><div class="doc-sw-body"><div class="doc-sw-label">Sidebar bg</div><div class="doc-sw-var">--sd-side-bg (dark)</div><div class="doc-sw-hex">#070708</div></div></div>
+</div>
+
+<h4 class="doc-h4">Estatus — semánticos del sistema</h4>
+<div class="doc-swatches cols-5">
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#2563eb"></div><div class="doc-sw-body"><div class="doc-sw-label">Pendiente</div><div class="doc-sw-var">--sd-status-pending</div><div class="doc-sw-hex">#2563eb</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#16a34a"></div><div class="doc-sw-body"><div class="doc-sw-label">Ganado</div><div class="doc-sw-var">--sd-status-won</div><div class="doc-sw-hex">#16a34a</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#dc2626"></div><div class="doc-sw-body"><div class="doc-sw-label">Perdido</div><div class="doc-sw-var">--sd-status-lost</div><div class="doc-sw-hex">#dc2626</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#ca8a04"></div><div class="doc-sw-body"><div class="doc-sw-label">Empate</div><div class="doc-sw-var">--sd-status-draw</div><div class="doc-sw-hex">#ca8a04</div></div></div>
+  <div class="doc-sw"><div class="doc-sw-chip" style="background:#71717a"></div><div class="doc-sw-body"><div class="doc-sw-label">Cancelado</div><div class="doc-sw-var">--sd-status-cancelled</div><div class="doc-sw-hex">#71717a</div></div></div>
+</div>
+</section>
+
+<!-- ─── 03 TYPE ────────────────────────────────────────────── -->
+<section id="type">
+<h2 class="doc-h2"><small>03</small> Tipografía</h2>
+<h3 class="doc-h3">3 familias · roles claros</h3>
+
+<div class="doc-type">
+  <div class="doc-type-meta">
+    <b>Anton</b>
+    <span>--sd-font-display</span>
+    <span>Display · números</span>
+    <span style="margin-top:8px;display:block">H1 topbar · KPI values<br/>match dates · brand crest</span>
+  </div>
+  <div class="doc-type-spec">
+    <div style="font:400 56px 'Anton';letter-spacing:.02em;text-transform:uppercase;line-height:1">DASHBOARD</div>
+    <div style="font:400 34px 'Anton';letter-spacing:.02em;margin-top:8px">142  ·  $182,450</div>
+  </div>
+</div>
+
+<div class="doc-type">
+  <div class="doc-type-meta">
+    <b>Manrope</b>
+    <span>--sd-font-ui</span>
+    <span>UI · cuerpo · labels</span>
+    <span style="margin-top:8px;display:block">Sidebar items · botones<br/>card titles · body copy</span>
+  </div>
+  <div class="doc-type-spec">
+    <div style="font:600 13px 'Manrope'">Jugadores activos</div>
+    <div style="font:500 13px 'Manrope';color:var(--doc-muted);margin-top:4px">vs. temporada pasada · 17 cargos vencidos</div>
+    <div style="font:700 10.5px 'Manrope';letter-spacing:.14em;text-transform:uppercase;color:var(--doc-muted);margin-top:8px">CARD TITLE / EYEBROW</div>
+  </div>
+</div>
+
+<div class="doc-type">
+  <div class="doc-type-meta">
+    <b>JetBrains Mono</b>
+    <span>--sd-font-mono</span>
+    <span>Tabular · numérico</span>
+    <span style="margin-top:8px;display:block">Montos · fechas tabulares<br/>deltas · saldos · IDs</span>
+  </div>
+  <div class="doc-type-spec">
+    <div style="font:700 14px 'JetBrains Mono'">$182,450.00</div>
+    <div style="font:500 12px 'JetBrains Mono';color:var(--doc-muted);margin-top:4px">venció 15 may · #FOLIO-00214</div>
+  </div>
+</div>
+
+<h4 class="doc-h4">Escala tipográfica completa</h4>
+<div class="doc-code"><pre><span class="c">/* Display (Anton) */</span>
+<span class="a">.sd-h1</span>          <span class="s">26px / .04em uppercase / 1.0</span>   <span class="c">— page title</span>
+<span class="a">.sd-kpi-value</span>   <span class="s">34px / .02em / 1.1</span>             <span class="c">— KPI hero number</span>
+<span class="a">.sd-match-date</span>  <span class="s">14px / .04em uppercase / 1.1</span>   <span class="c">— "23 MAY"</span>
+<span class="a">.sd-brand-name</span>  <span class="s">16px / .06em uppercase</span>         <span class="c">— team name</span>
+
+<span class="c">/* UI (Manrope) */</span>
+<span class="a">.sd-card-title</span>  <span class="s">10.5px 700 / .12em uppercase</span>   <span class="c">— eyebrow</span>
+<span class="a">.sd-nav-item</span>    <span class="s">12.5px 500</span>                     <span class="c">— sidebar item</span>
+body            <span class="s">13px 400 / -0.005em</span>             <span class="c">— default</span>
+<span class="a">.sd-qc-label</span>    <span class="s">13px 600</span>                       <span class="c">— list row label</span>
+<span class="a">.sd-top-btn</span>     <span class="s">12px 600 / .03em uppercase</span>     <span class="c">— CTA</span>
+
+<span class="c">/* Mono (JetBrains Mono) */</span>
+<span class="a">.sd-pay-amt</span>     <span class="s">13px 700 tabular</span>               <span class="c">— money</span>
+<span class="a">.sd-kpi-delta</span>   <span class="s">10.5px 600 tabular</span>             <span class="c">— "+22%"</span>
+<span class="a">.sd-qc-meta</span>     <span class="s">11px 500 tabular</span>               <span class="c">— "9 conceptos"</span></pre></div>
+</section>
+
+<!-- ─── 04 SIDEBAR ─────────────────────────────────────────── -->
+<section id="sidebar">
+<h2 class="doc-h2"><small>04</small> Sidebar</h2>
+<h3 class="doc-h3">Navegación principal · 220px fija</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Sidebar completo</span>
+    <span class="doc-comp-cls">.sd-side · .sd-brand · .sd-nav · .sd-nav-item · .sd-user</span>
+  </div>
+  <div class="doc-comp-preview flush" style="padding:0">
+    <div class="sd" style="height:520px;grid-template-columns:220px 1fr">
+      <aside class="sd-side">
+        <div class="sd-brand">
+          <div class="sd-crest">HA</div>
+          <div>
+            <div class="sd-brand-name">Halcones</div>
+            <div class="sd-brand-sub">Monterrey · est. 2018</div>
+          </div>
+        </div>
+        <nav class="sd-nav">
+          <div class="sd-nav-item active"><span class="sd-nav-dot"></span> Dashboard</div>
+          <div class="sd-grp">— EQUIPO —</div>
+          <div class="sd-nav-item"><span class="sd-nav-dot"></span> Tutores</div>
+          <div class="sd-nav-item"><span class="sd-nav-dot"></span> Jugadores</div>
+          <div class="sd-grp">— FINANZAS —</div>
+          <div class="sd-nav-item"><span class="sd-nav-dot"></span> Cargos</div>
+          <div class="sd-nav-item"><span class="sd-nav-dot"></span> Pagos</div>
+        </nav>
+        <div class="sd-user">
+          <div class="sd-avatar">CB</div>
+          <div style="flex:1">
+            <div class="sd-user-name">Coach Bravo</div>
+            <div class="sd-user-sub">Cerrar sesión</div>
+          </div>
+        </div>
+      </aside>
+      <div style="background:var(--sd-bg)"></div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;aside</span> <span class="a">class</span>=<span class="s">"sd-side"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-brand"</span><span class="k">&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-crest"</span><span class="k">&gt;</span>HA<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-brand-name"</span><span class="k">&gt;</span>Halcones<span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-brand-sub"</span><span class="k">&gt;</span>Monterrey · est. 2018<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+
+  <span class="k">&lt;nav</span> <span class="a">class</span>=<span class="s">"sd-nav"</span><span class="k">&gt;</span>
+    <span class="k">&lt;a</span> <span class="a">class</span>=<span class="s">"sd-nav-item active"</span><span class="k">&gt;</span>
+      <span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-nav-dot"</span><span class="k">&gt;&lt;/span&gt;</span> Dashboard
+    <span class="k">&lt;/a&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-grp"</span><span class="k">&gt;</span>— EQUIPO —<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;a</span> <span class="a">class</span>=<span class="s">"sd-nav-item"</span><span class="k">&gt;</span><span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-nav-dot"</span><span class="k">&gt;&lt;/span&gt;</span> Tutores<span class="k">&lt;/a&gt;</span>
+    <span class="c">&lt;!-- ... --&gt;</span>
+  <span class="k">&lt;/nav&gt;</span>
+
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-user"</span><span class="k">&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-avatar"</span><span class="k">&gt;</span>CB<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-user-name"</span><span class="k">&gt;</span>Coach Bravo<span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-user-sub"</span><span class="k">&gt;</span>Cerrar sesión<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/aside&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 05 TOPBAR ──────────────────────────────────────────── -->
+<section id="topbar">
+<h2 class="doc-h2"><small>05</small> Topbar</h2>
+<h3 class="doc-h3">Título de página + fecha + acciones</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Topbar con búsqueda + CTA</span>
+    <span class="doc-comp-cls">.sd-top · .sd-h1 · .sd-date · .sd-search · .sd-top-btn</span>
+  </div>
+  <div class="doc-comp-preview flush">
+    <div class="sd-main" style="background:var(--sd-bg)">
+      <div class="sd-top">
+        <div class="sd-top-l">
+          <div class="sd-h1">Dashboard</div>
+          <div class="sd-date">MARTES, 19 DE MAYO DE 2026</div>
+        </div>
+        <div class="sd-top-r">
+          <div class="sd-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--sd-muted)"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input placeholder="Buscar jugador, tutor…" />
+          </div>
+          <button class="sd-top-btn">+ Nuevo cargo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-top"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-top-l"</span><span class="k">&gt;</span>
+    <span class="k">&lt;h1</span> <span class="a">class</span>=<span class="s">"sd-h1"</span><span class="k">&gt;</span>Dashboard<span class="k">&lt;/h1&gt;</span>
+    <span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-date"</span><span class="k">&gt;</span>MARTES, 19 DE MAYO DE 2026<span class="k">&lt;/span&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-top-r"</span><span class="k">&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-search"</span><span class="k">&gt;</span>
+      <span class="k">&lt;svg</span> <span class="a">...icon...</span><span class="k">&gt;&lt;/svg&gt;</span>
+      <span class="k">&lt;input</span> <span class="a">placeholder</span>=<span class="s">"Buscar jugador, tutor…"</span><span class="k">&gt;</span>
+    <span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;button</span> <span class="a">class</span>=<span class="s">"sd-top-btn"</span><span class="k">&gt;</span>+ Nuevo cargo<span class="k">&lt;/button&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/div&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 06 KPI ─────────────────────────────────────────────── -->
+<section id="kpi">
+<h2 class="doc-h2"><small>06</small> KPI cards</h2>
+<h3 class="doc-h3">Tarjeta de métrica · barra lateral de color del equipo</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">KPI card</span>
+    <span class="doc-comp-cls">.sd-kpi · .sd-kpi-side · .sd-kpi-label · .sd-kpi-value · .sd-kpi-meta · .sd-kpi-delta</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div style="display:grid;grid-template-columns:repeat(3,220px);gap:12px">
+      <div class="sd-kpi">
+        <div class="sd-kpi-side"></div>
+        <div class="sd-kpi-label">Jugadores activos</div>
+        <div class="sd-kpi-value">142</div>
+        <div class="sd-kpi-meta">vs. temporada pasada<span class="sd-kpi-delta">+8</span></div>
+      </div>
+      <div class="sd-kpi">
+        <div class="sd-kpi-side"></div>
+        <div class="sd-kpi-label">Cobrado este mes</div>
+        <div class="sd-kpi-value">$182,450</div>
+        <div class="sd-kpi-meta">meta $200k<span class="sd-kpi-delta">+22%</span></div>
+      </div>
+      <div class="sd-kpi">
+        <div class="sd-kpi-side"></div>
+        <div class="sd-kpi-label">Récord temporada</div>
+        <div class="sd-kpi-value">12–4–2</div>
+        <div class="sd-kpi-meta">18 partidos jugados<span class="sd-kpi-delta">.667</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-kpi"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-kpi-side"</span><span class="k">&gt;&lt;/div&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-kpi-label"</span><span class="k">&gt;</span>Jugadores activos<span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-kpi-value"</span><span class="k">&gt;</span>142<span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-kpi-meta"</span><span class="k">&gt;</span>
+    vs. temporada pasada
+    <span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-kpi-delta"</span><span class="k">&gt;</span>+8<span class="k">&lt;/span&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/div&gt;</span>
+
+<span class="c">/* En el dashboard van en una rejilla de 6 columnas: */</span>
+<span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-kpis"</span><span class="k">&gt;</span>
+  <span class="c">&lt;!-- 6 .sd-kpi --&gt;</span>
+<span class="k">&lt;/div&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 07 CARD ────────────────────────────────────────────── -->
+<section id="card">
+<h2 class="doc-h2"><small>07</small> Card base</h2>
+<h3 class="doc-h3">Contenedor genérico</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Card con header + link</span>
+    <span class="doc-comp-cls">.sd-card · .sd-card-h · .sd-card-title · .sd-card-link</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div class="sd-card" style="width:420px">
+      <div class="sd-card-h">
+        <div class="sd-card-title">Configuración rápida</div>
+        <div class="sd-card-link">Ver más →</div>
+      </div>
+      <div class="sd-qc-row">
+        <div>
+          <div class="sd-qc-label">Categorías</div>
+          <div class="sd-qc-meta">5 activas</div>
+        </div>
+        <span class="sd-qc-arrow">→</span>
+      </div>
+      <div class="sd-qc-row">
+        <div>
+          <div class="sd-qc-label">Temporadas</div>
+          <div class="sd-qc-meta">2026 actual</div>
+        </div>
+        <span class="sd-qc-arrow">→</span>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-card"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-card-h"</span><span class="k">&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-card-title"</span><span class="k">&gt;</span>Configuración rápida<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;a</span> <span class="a">class</span>=<span class="s">"sd-card-link"</span><span class="k">&gt;</span>Ver más →<span class="k">&lt;/a&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-qc-row"</span><span class="k">&gt;</span>
+    <span class="k">&lt;div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-qc-label"</span><span class="k">&gt;</span>Categorías<span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-qc-meta"</span><span class="k">&gt;</span>5 activas<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-qc-arrow"</span><span class="k">&gt;</span>→<span class="k">&lt;/span&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/div&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 08 CHART ───────────────────────────────────────────── -->
+<section id="chart">
+<h2 class="doc-h2"><small>08</small> Gráfica W/L/D</h2>
+<h3 class="doc-h3">Barras apiladas · Ganados / Empates / Perdidos por categoría</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Bar chart</span>
+    <span class="doc-comp-cls">.sd-chart · .sd-chart-y · .sd-chart-bars · .sd-bar-stack · .sd-bar-(w|d|l)</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div class="sd-card" style="width:560px">
+      <div class="sd-card-h">
+        <div class="sd-card-title">Récord por categoría</div>
+        <div class="sd-card-link">Ver torneos →</div>
+      </div>
+      <div class="sd-chart">
+        <div class="sd-chart-y"><span>6</span><span>3</span><span>0</span></div>
+        <div class="sd-chart-bars">
+          <div class="sd-bar-col">
+            <div class="sd-bar-stack">
+              <div class="sd-bar sd-bar-l" style="height:30px"></div>
+              <div class="sd-bar sd-bar-d" style="height:30px"></div>
+              <div class="sd-bar sd-bar-w" style="height:120px"></div>
+            </div>
+            <div class="sd-bar-label">Sub-8</div>
+          </div>
+          <div class="sd-bar-col">
+            <div class="sd-bar-stack">
+              <div class="sd-bar sd-bar-d" style="height:30px"></div>
+              <div class="sd-bar sd-bar-w" style="height:90px"></div>
+            </div>
+            <div class="sd-bar-label">Sub-10</div>
+          </div>
+          <div class="sd-bar-col">
+            <div class="sd-bar-stack">
+              <div class="sd-bar sd-bar-l" style="height:60px"></div>
+              <div class="sd-bar sd-bar-w" style="height:60px"></div>
+            </div>
+            <div class="sd-bar-label">Sub-12</div>
+          </div>
+          <div class="sd-bar-col">
+            <div class="sd-bar-stack">
+              <div class="sd-bar sd-bar-l" style="height:30px"></div>
+              <div class="sd-bar sd-bar-w" style="height:60px"></div>
+            </div>
+            <div class="sd-bar-label">Sub-14</div>
+          </div>
+          <div class="sd-bar-col">
+            <div class="sd-bar-stack">
+              <div class="sd-bar sd-bar-w" style="height:30px"></div>
+            </div>
+            <div class="sd-bar-label">Juvenil</div>
+          </div>
+        </div>
+      </div>
+      <div class="sd-chart-legend">
+        <span><span class="sd-legend-sw" style="background:var(--sd-primary)"></span> Ganados</span>
+        <span><span class="sd-legend-sw" style="background:var(--sd-secondary)"></span> Empates</span>
+        <span><span class="sd-legend-sw" style="background:var(--sd-bar-loss)"></span> Perdidos</span>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-chart"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-chart-y"</span><span class="k">&gt;</span>
+    <span class="k">&lt;span&gt;</span>6<span class="k">&lt;/span&gt;</span><span class="k">&lt;span&gt;</span>3<span class="k">&lt;/span&gt;</span><span class="k">&lt;span&gt;</span>0<span class="k">&lt;/span&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-chart-bars"</span><span class="k">&gt;</span>
+    @foreach (<span class="s">$record</span> as <span class="s">$r</span>)
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-bar-col"</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-bar-stack"</span><span class="k">&gt;</span>
+          <span class="c">{{-- order matters: column-reverse stacks l → d → w bottom up --}}</span>
+          @if(<span class="s">$r-&gt;l</span>) <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-bar sd-bar-l"</span> <span class="a">style</span>=<span class="s">"height:{{ $r-&gt;l * $px }}px"</span><span class="k">&gt;&lt;/div&gt;</span> @endif
+          @if(<span class="s">$r-&gt;d</span>) <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-bar sd-bar-d"</span> <span class="a">style</span>=<span class="s">"height:{{ $r-&gt;d * $px }}px"</span><span class="k">&gt;&lt;/div&gt;</span> @endif
+          @if(<span class="s">$r-&gt;w</span>) <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-bar sd-bar-w"</span> <span class="a">style</span>=<span class="s">"height:{{ $r-&gt;w * $px }}px"</span><span class="k">&gt;&lt;/div&gt;</span> @endif
+        <span class="k">&lt;/div&gt;</span>
+        <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-bar-label"</span><span class="k">&gt;</span>{{ <span class="s">$r-&gt;cat</span> }}<span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;/div&gt;</span>
+    @endforeach
+  <span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/div&gt;</span>
+
+<span class="c">/* $px = 180 / maxGames; columna max = 180px de alto */</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 09 MATCH LIST ─────────────────────────────────────── -->
+<section id="match">
+<h2 class="doc-h2"><small>09</small> Lista de partidos</h2>
+<h3 class="doc-h3">Próximos / historial · fila compacta</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Match row</span>
+    <span class="doc-comp-cls">.sd-match · .sd-match-date · .sd-match-time · .sd-match-opp · .sd-match-meta · .sd-match-cat</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div class="sd-card" style="width:420px">
+      <div class="sd-card-h">
+        <div class="sd-card-title">Próximos partidos</div>
+        <div class="sd-card-link">Ver todos →</div>
+      </div>
+      <div class="sd-match">
+        <div>
+          <div class="sd-match-date">23 MAY</div>
+          <div class="sd-match-time">10:00</div>
+        </div>
+        <div>
+          <div class="sd-match-opp">vs. Toros FC</div>
+          <div class="sd-match-meta">Estadio Norte</div>
+        </div>
+        <div class="sd-match-cat">Sub-10</div>
+      </div>
+      <div class="sd-match">
+        <div>
+          <div class="sd-match-date">24 MAY</div>
+          <div class="sd-match-time">09:00</div>
+        </div>
+        <div>
+          <div class="sd-match-opp">vs. Pumas Jr.</div>
+          <div class="sd-match-meta">Cancha Sur</div>
+        </div>
+        <div class="sd-match-cat">Sub-8</div>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-match"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-match-date"</span><span class="k">&gt;</span>23 MAY<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-match-time"</span><span class="k">&gt;</span>10:00<span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-match-opp"</span><span class="k">&gt;</span>vs. Toros FC<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-match-meta"</span><span class="k">&gt;</span>Estadio Norte<span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-match-cat"</span><span class="k">&gt;</span>Sub-10<span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/div&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 10 PAYMENTS ────────────────────────────────────────── -->
+<section id="payments">
+<h2 class="doc-h2"><small>10</small> Lista de pagos</h2>
+<h3 class="doc-h3">Fila de historial · monto tabular</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Payment row</span>
+    <span class="doc-comp-cls">.sd-pay · .sd-pay-name · .sd-pay-sub · .sd-pay-amt · .sd-pay-when</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div class="sd-card" style="width:420px">
+      <div class="sd-card-h">
+        <div class="sd-card-title">Pagos recientes</div>
+        <div class="sd-card-link">Historial →</div>
+      </div>
+      <div class="sd-pay">
+        <div>
+          <div class="sd-pay-name">D. Ramírez</div>
+          <div class="sd-pay-sub">Inscripción 2026 · Transferencia</div>
+        </div>
+        <div>
+          <div class="sd-pay-amt">$1,500</div>
+          <div class="sd-pay-when">hace 2h</div>
+        </div>
+      </div>
+      <div class="sd-pay">
+        <div>
+          <div class="sd-pay-name">L. Hernández</div>
+          <div class="sd-pay-sub">Uniforme · Tarjeta</div>
+        </div>
+        <div>
+          <div class="sd-pay-amt">$2,200</div>
+          <div class="sd-pay-when">ayer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-pay"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-pay-name"</span><span class="k">&gt;</span>{{ <span class="s">$p-&gt;player</span> }}<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-pay-sub"</span><span class="k">&gt;</span>{{ <span class="s">$p-&gt;concept</span> }} · {{ <span class="s">$p-&gt;method</span> }}<span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-pay-amt"</span><span class="k">&gt;</span>${{ number_format(<span class="s">$p-&gt;amount</span>) }}<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-pay-when"</span><span class="k">&gt;</span>{{ <span class="s">$p-&gt;when</span> }}<span class="k">&lt;/div&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+<span class="k">&lt;/div&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 11 OVERDUE ─────────────────────────────────────────── -->
+<section id="overdue">
+<h2 class="doc-h2"><small>11</small> Card de vencidos</h2>
+<h3 class="doc-h3">Surface de peligro · saldos vencidos / errores</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Overdue / danger card</span>
+    <span class="doc-comp-cls">.sd-card.sd-overdue-card · .sd-overdue · .sd-overdue-(name|sub|amt|due)</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div class="sd-card sd-overdue-card" style="width:420px">
+      <div class="sd-card-h">
+        <div class="sd-card-title">Saldos vencidos · 4</div>
+        <div class="sd-card-link">Cobrar →</div>
+      </div>
+      <div class="sd-overdue">
+        <div>
+          <div class="sd-overdue-name">J. Castillo</div>
+          <div class="sd-overdue-sub">Mensualidad May</div>
+        </div>
+        <div class="sd-overdue-amt">$850</div>
+        <div class="sd-overdue-due">venció 15 may</div>
+      </div>
+      <div class="sd-overdue">
+        <div>
+          <div class="sd-overdue-name">P. Ortega</div>
+          <div class="sd-overdue-sub">Inscripción</div>
+        </div>
+        <div class="sd-overdue-amt">$1,500</div>
+        <div class="sd-overdue-due">venció 01 may</div>
+      </div>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-card sd-overdue-card"</span><span class="k">&gt;</span>
+  <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-card-h"</span><span class="k">&gt;</span>
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-card-title"</span><span class="k">&gt;</span>Saldos vencidos · {{ <span class="s">$count</span> }}<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;a</span> <span class="a">class</span>=<span class="s">"sd-card-link"</span><span class="k">&gt;</span>Cobrar →<span class="k">&lt;/a&gt;</span>
+  <span class="k">&lt;/div&gt;</span>
+
+  @foreach (<span class="s">$overdue</span> as <span class="s">$o</span>)
+    <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-overdue"</span><span class="k">&gt;</span>
+      <span class="k">&lt;div&gt;</span>
+        <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-overdue-name"</span><span class="k">&gt;</span>{{ <span class="s">$o-&gt;player</span> }}<span class="k">&lt;/div&gt;</span>
+        <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-overdue-sub"</span><span class="k">&gt;</span>{{ <span class="s">$o-&gt;concept</span> }}<span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-overdue-amt"</span><span class="k">&gt;</span>${{ number_format(<span class="s">$o-&gt;amount</span>) }}<span class="k">&lt;/div&gt;</span>
+      <span class="k">&lt;div</span> <span class="a">class</span>=<span class="s">"sd-overdue-due"</span><span class="k">&gt;</span>venció {{ <span class="s">$o-&gt;due</span> }}<span class="k">&lt;/div&gt;</span>
+    <span class="k">&lt;/div&gt;</span>
+  @endforeach
+<span class="k">&lt;/div&gt;</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 12 BADGES ──────────────────────────────────────────── -->
+<section id="badges">
+<h2 class="doc-h2"><small>12</small> Badges de estatus</h2>
+<h3 class="doc-h3">Pills semánticas para partidos y cargos</h3>
+
+<div class="doc-comp">
+  <div class="doc-comp-hd">
+    <span class="doc-comp-name">Status badges</span>
+    <span class="doc-comp-cls">.sd-badge · .sd-badge--(pending|won|lost|draw|cancelled)</span>
+  </div>
+  <div class="doc-comp-preview">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <span class="sd-badge sd-badge--pending">Pendiente</span>
+      <span class="sd-badge sd-badge--won">Ganado</span>
+      <span class="sd-badge sd-badge--lost">Perdido</span>
+      <span class="sd-badge sd-badge--draw">Empate</span>
+      <span class="sd-badge sd-badge--cancelled">Cancelado</span>
+    </div>
+  </div>
+  <div class="doc-comp-code"><pre><span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-badge sd-badge--pending"</span><span class="k">&gt;</span>Pendiente<span class="k">&lt;/span&gt;</span>
+<span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-badge sd-badge--won"</span><span class="k">&gt;</span>Ganado<span class="k">&lt;/span&gt;</span>
+<span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-badge sd-badge--lost"</span><span class="k">&gt;</span>Perdido<span class="k">&lt;/span&gt;</span>
+<span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-badge sd-badge--draw"</span><span class="k">&gt;</span>Empate<span class="k">&lt;/span&gt;</span>
+<span class="k">&lt;span</span> <span class="a">class</span>=<span class="s">"sd-badge sd-badge--cancelled"</span><span class="k">&gt;</span>Cancelado<span class="k">&lt;/span&gt;</span>
+
+<span class="c">/* Estos colores NO son del equipo. Son semánticos del sistema —
+   el rojo de "Perdido" siempre es rojo, no el primary del tenant. */</span></pre></div>
+</div>
+</section>
+
+<!-- ─── 13 TAILWIND ────────────────────────────────────────── -->
+<section id="tailwind">
+<h2 class="doc-h2"><small>13</small> Tailwind config</h2>
+<h3 class="doc-h3">Si estás en Tailwind/shadcn · mapear tokens</h3>
+
+<p class="doc-p">
+  Si prefieres consumir los tokens desde Tailwind en vez de aplicar las clases CSS,
+  mete esto en <code>tailwind.config.js</code>. Cada token apunta a la misma variable CSS
+  que ya carga <code>stadium.css</code>, así no duplicas valores:
+</p>
+
+<div class="doc-code"><pre><span class="c">// tailwind.config.js</span>
+module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        sd: {
+          primary:   <span class="s">'var(--sd-primary)'</span>,
+          secondary: <span class="s">'var(--sd-secondary)'</span>,
+          fg:        <span class="s">'var(--sd-fg)'</span>,
+          bg:        <span class="s">'var(--sd-bg)'</span>,
+          panel:     <span class="s">'var(--sd-panel)'</span>,
+          line:      <span class="s">'var(--sd-line)'</span>,
+          muted:     <span class="s">'var(--sd-muted)'</span>,
+          side: {
+            DEFAULT: <span class="s">'var(--sd-side-bg)'</span>,
+            fg:      <span class="s">'var(--sd-side-fg)'</span>,
+            line:    <span class="s">'var(--sd-side-line)'</span>,
+          },
+          status: {
+            pending:   <span class="s">'var(--sd-status-pending)'</span>,
+            won:       <span class="s">'var(--sd-status-won)'</span>,
+            lost:      <span class="s">'var(--sd-status-lost)'</span>,
+            draw:      <span class="s">'var(--sd-status-draw)'</span>,
+            cancelled: <span class="s">'var(--sd-status-cancelled)'</span>,
+          },
+        },
+      },
+      fontFamily: {
+        display: [<span class="s">'Anton'</span>, <span class="s">'sans-serif'</span>],
+        ui:      [<span class="s">'Manrope'</span>, <span class="s">'sans-serif'</span>],
+        mono:    [<span class="s">'JetBrains Mono'</span>, <span class="s">'monospace'</span>],
+      },
+    },
+  },
+  darkMode: [<span class="s">'class'</span>, <span class="s">'[data-theme="dark"]'</span>],
+};</pre></div>
+
+<p class="doc-p" style="margin-top:24px">
+  Con eso, en tus Blade/JSX puedes escribir <code>bg-sd-panel text-sd-fg border-sd-line</code>
+  o <code>text-sd-primary font-display</code> y todo respetará el tema y los colores del equipo.
+</p>
+
+<div class="doc-note">
+  <b>Mi recomendación:</b> usa las clases <code>.sd-*</code> tal cual (es CSS plano,
+  ~14KB sin minify, sin runtime). Tailwind úsalo solo si necesitas componer algo
+  fuera del sistema. No mezcles los dos enfoques en el mismo componente.
+</div>
+</section>
+
+<div style="height:80px"></div>
+
+</main>
+
+<script>
+  // Theme toggle
+  const toggle = document.getElementById('theme-toggle');
+  toggle.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const theme = btn.dataset.theme;
+    document.documentElement.dataset.theme = theme;
+    toggle.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === theme);
+    });
+  });
+</script>
+
+</body>
+</html>

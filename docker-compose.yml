@@ -1,0 +1,85 @@
+services:
+
+  # ── PHP-FPM ─────────────────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: erp_americano_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor          # vendor en Linux nativo (sin puente Windows)
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - erp_net
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # ── Nginx ────────────────────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: erp_americano_nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor          # mismo volumen que app
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - erp_net
+    depends_on:
+      - app
+
+  # ── MySQL 8 ──────────────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: erp_americano_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: erp_americano
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_USER: erp_user
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - erp_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Node / Vite ──────────────────────────────────────────────────────────────
+  node:
+    image: node:24-alpine
+    container_name: erp_americano_node
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - node_modules:/var/www/html/node_modules   # node_modules en Linux nativo
+    ports:
+      - "5173:5173"
+    networks:
+      - erp_net
+    command: sh -c "npm install && npm run dev"
+    profiles:
+      - dev
+
+volumes:
+  mysql_data:
+    driver: local
+  vendor:
+    driver: local
+  node_modules:
+    driver: local
+
+networks:
+  erp_net:
+    driver: bridge
