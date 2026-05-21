@@ -52,6 +52,6 @@ auth.json
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
+.zip
 # Docker
 docker/mysql/data/
