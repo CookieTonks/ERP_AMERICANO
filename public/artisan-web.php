@@ -2,8 +2,11 @@
 // BORRAR ESTE ARCHIVO DESPUES DE USAR
 define('LARAVEL_START', microtime(true));
 
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv->load();
+
 $secret = $_GET['key'] ?? '';
-if ($secret !== 'cambia-esta-clave-secreta') {
+if ($secret !== $_ENV['ARTISAN_WEB_SECRET']) {
     http_response_code(403);
     die('Forbidden');
 }
