@@ -283,13 +283,34 @@
         @else
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-gray-200">
+                    @php
+                        $si = fn($col) => $sortBy === $col
+                            ? ($sortDir === 'asc' ? '▲' : '▼')
+                            : '⇅';
+                        $sc = fn($col) => $sortBy === $col
+                            ? 'var(--color-primario)'
+                            : '#d1d5db';
+                        $btn = 'display:inline-flex;align-items:center;gap:4px;font:600 13px inherit;background:none;border:none;cursor:pointer;color:inherit;padding:0;white-space:nowrap';
+                    @endphp
                     <tr>
-                        <th class="text-left px-4 py-3 font-semibold text-gray-600">Jugador</th>
-                        <th class="text-left px-4 py-3 font-semibold text-gray-600">Concepto</th>
-                        <th class="text-right px-4 py-3 font-semibold text-gray-600">Cargo</th>
-                        <th class="text-right px-4 py-3 font-semibold text-gray-600">Saldo</th>
-                        <th class="text-center px-4 py-3 font-semibold text-gray-600">Estatus</th>
-                        <th class="text-center px-4 py-3 font-semibold text-gray-600">Vence</th>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-600">
+                            <button wire:click="sort('jugador')" style="{{ $btn }}">Jugador <span style="font-size:9px;color:{{ $sc('jugador') }}">{{ $si('jugador') }}</span></button>
+                        </th>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-600">
+                            <button wire:click="sort('concepto')" style="{{ $btn }}">Concepto <span style="font-size:9px;color:{{ $sc('concepto') }}">{{ $si('concepto') }}</span></button>
+                        </th>
+                        <th class="text-right px-4 py-3 font-semibold text-gray-600">
+                            <button wire:click="sort('monto')" style="{{ $btn }}">Cargo <span style="font-size:9px;color:{{ $sc('monto') }}">{{ $si('monto') }}</span></button>
+                        </th>
+                        <th class="text-right px-4 py-3 font-semibold text-gray-600">
+                            <button wire:click="sort('saldo')" style="{{ $btn }}">Saldo <span style="font-size:9px;color:{{ $sc('saldo') }}">{{ $si('saldo') }}</span></button>
+                        </th>
+                        <th class="text-center px-4 py-3 font-semibold text-gray-600">
+                            <button wire:click="sort('estatus')" style="{{ $btn }}">Estatus <span style="font-size:9px;color:{{ $sc('estatus') }}">{{ $si('estatus') }}</span></button>
+                        </th>
+                        <th class="text-center px-4 py-3 font-semibold text-gray-600">
+                            <button wire:click="sort('fecha_vencimiento')" style="{{ $btn }}">Vence <span style="font-size:9px;color:{{ $sc('fecha_vencimiento') }}">{{ $si('fecha_vencimiento') }}</span></button>
+                        </th>
                         <th class="text-right px-4 py-3 font-semibold text-gray-600">Acciones</th>
                     </tr>
                 </thead>
@@ -364,8 +385,8 @@
                     @endforeach
                 </tbody>
             </table>
-            <div class="px-5 py-3 border-t border-gray-100">
-                {{ $cargos->links() }}
+            <div class="px-6 py-4 border-t border-gray-100">
+                {{ $cargos->links('vendor.pagination.sd') }}
             </div>
         @endif
     </div>

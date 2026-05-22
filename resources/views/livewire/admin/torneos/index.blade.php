@@ -97,11 +97,24 @@
         @else
         <table class="w-full text-sm">
             <thead class="bg-gray-50 border-b border-gray-200">
+                @php
+                    $si = fn($col) => $sortBy === $col ? ($sortDir === 'asc' ? '▲' : '▼') : '⇅';
+                    $sc = fn($col) => $sortBy === $col ? 'var(--color-primario)' : '#d1d5db';
+                    $btn = 'display:inline-flex;align-items:center;gap:4px;font:600 13px inherit;background:none;border:none;cursor:pointer;color:inherit;padding:0;white-space:nowrap';
+                @endphp
                 <tr>
-                    <th class="text-left px-5 py-3 font-semibold text-gray-600">Nombre</th>
-                    <th class="text-left px-5 py-3 font-semibold text-gray-600">Temporada</th>
-                    <th class="text-left px-5 py-3 font-semibold text-gray-600">Categoría</th>
-                    <th class="text-center px-5 py-3 font-semibold text-gray-600">Partidos</th>
+                    <th class="text-left px-5 py-3 font-semibold text-gray-600">
+                        <button wire:click="sort('nombre')" style="{{ $btn }}">Nombre <span style="font-size:9px;color:{{ $sc('nombre') }}">{{ $si('nombre') }}</span></button>
+                    </th>
+                    <th class="text-left px-5 py-3 font-semibold text-gray-600">
+                        <button wire:click="sort('temporada')" style="{{ $btn }}">Temporada <span style="font-size:9px;color:{{ $sc('temporada') }}">{{ $si('temporada') }}</span></button>
+                    </th>
+                    <th class="text-left px-5 py-3 font-semibold text-gray-600">
+                        <button wire:click="sort('categoria')" style="{{ $btn }}">Categoría <span style="font-size:9px;color:{{ $sc('categoria') }}">{{ $si('categoria') }}</span></button>
+                    </th>
+                    <th class="text-center px-5 py-3 font-semibold text-gray-600">
+                        <button wire:click="sort('partidos_count')" style="{{ $btn }}">Partidos <span style="font-size:9px;color:{{ $sc('partidos_count') }}">{{ $si('partidos_count') }}</span></button>
+                    </th>
                     <th class="text-right px-5 py-3 font-semibold text-gray-600">Acciones</th>
                 </tr>
             </thead>
@@ -135,8 +148,8 @@
                 @endforeach
             </tbody>
         </table>
-        <div class="px-5 py-3 border-t border-gray-100">
-            {{ $torneos->links() }}
+        <div class="px-6 py-4 border-t border-gray-100">
+            {{ $torneos->links('vendor.pagination.sd') }}
         </div>
         @endif
     </div>

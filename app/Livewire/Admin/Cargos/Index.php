@@ -25,6 +25,10 @@ class Index extends Component
     public string $filtroConcepto = '';
     public string $filtroEstatus  = '';
 
+    // Ordenamiento
+    public string $sortBy  = 'created_at';
+    public string $sortDir = 'desc';
+
     // Modal crear/editar cargo
     public string $tipoForm    = '';
     public bool   $mostrarForm = false;
@@ -55,6 +59,16 @@ class Index extends Component
     public function updatingBuscarJugador(): void  { $this->resetPage(); }
     public function updatingFiltroConcepto(): void { $this->resetPage(); }
     public function updatingFiltroEstatus(): void  { $this->resetPage(); }
+
+    public function sort(string $column): void
+    {
+        if (!in_array($column, ['jugador', 'concepto', 'monto', 'saldo', 'fecha_vencimiento', 'estatus', 'created_at'])) {
+            return;
+        }
+        $this->sortDir = ($this->sortBy === $column && $this->sortDir === 'asc') ? 'desc' : 'asc';
+        $this->sortBy  = $column;
+        $this->resetPage();
+    }
 
     public function updatedConceptoPagoId(): void
     {
@@ -283,24 +297,41 @@ class Index extends Component
 
     public function render()
     {
+        $sum     = '(SELECT COALESCE(SUM(monto),0) FROM pagos WHERE pagos.cargo_id = cargos.id)';
+        $dir     = $this->sortDir === 'asc' ? 'asc' : 'desc';
+        $joinSort = in_array($this->sortBy, ['jugador', 'concepto']);
+
         $cargos = Cargo::with(['jugador', 'conceptoPago', 'cargoGrupo'])
-            ->withSum('pagos', 'monto')
+            ->when(!$joinSort, fn ($q) => $q->withSum('pagos', 'monto'))
+            ->when($joinSort,  fn ($q) => $q->selectRaw("cargos.*, {$sum} as pagos_sum_monto"))
             ->when($this->buscarJugador, fn ($q) =>
                 $q->whereHas('jugador', fn ($j) => $j->where('nombre', 'like', "%{$this->buscarJugador}%"))
             )
             ->when($this->filtroConcepto, fn ($q) => $q->where('concepto_pago_id', $this->filtroConcepto))
-            ->when($this->filtroEstatus === 'pendiente', fn ($q) =>
-                $q->whereDoesntHave('pagos')
-            )
+            ->when($this->filtroEstatus === 'pendiente', fn ($q) => $q->whereDoesntHave('pagos'))
             ->when($this->filtroEstatus === 'parcial', fn ($q) =>
-                $q->whereHas('pagos')
-                  ->whereRaw('(SELECT COALESCE(SUM(monto),0) FROM pagos WHERE pagos.cargo_id = cargos.id) < cargos.monto')
+                $q->whereHas('pagos')->whereRaw("{$sum} < cargos.monto")
             )
             ->when($this->filtroEstatus === 'pagado', fn ($q) =>
-                $q->whereRaw('(SELECT COALESCE(SUM(monto),0) FROM pagos WHERE pagos.cargo_id = cargos.id) >= cargos.monto')
-                  ->whereHas('pagos')
+                $q->whereRaw("{$sum} >= cargos.monto")->whereHas('pagos')
             )
-            ->orderByDesc('created_at')
+            ->when($this->sortBy === 'jugador', fn ($q) =>
+                $q->leftJoin('jugadores', 'cargos.jugador_id', '=', 'jugadores.id')
+                  ->orderBy('jugadores.nombre', $dir)
+            )
+            ->when($this->sortBy === 'concepto', fn ($q) =>
+                $q->leftJoin('conceptos_pago', 'cargos.concepto_pago_id', '=', 'conceptos_pago.id')
+                  ->orderBy('conceptos_pago.nombre', $dir)
+            )
+            ->when($this->sortBy === 'saldo', fn ($q) =>
+                $q->orderByRaw("(cargos.monto - {$sum}) {$dir}")
+            )
+            ->when($this->sortBy === 'estatus', fn ($q) =>
+                $q->orderByRaw("{$sum} / NULLIF(cargos.monto, 0) {$dir}")
+            )
+            ->when(!in_array($this->sortBy, ['jugador', 'concepto', 'saldo', 'estatus']), fn ($q) =>
+                $q->orderBy('cargos.' . $this->sortBy, $dir)
+            )
             ->paginate(15);
 
         $jugadores  = Jugador::orderBy('nombre')->get();

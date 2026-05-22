@@ -16,6 +16,9 @@ class Index extends Component
     public string $buscar           = '';
     public string $filtroCategoria  = '';
     public string $filtroTemporada  = '';
+
+    public string $sortBy  = 'nombre';
+    public string $sortDir = 'asc';
     public bool   $mostrarForm      = false;
     public ?int   $editandoId       = null;
 
@@ -38,6 +41,16 @@ class Index extends Component
     public function updatingBuscar(): void          { $this->resetPage(); }
     public function updatedFiltroCategoria(): void  { $this->resetPage(); }
     public function updatedFiltroTemporada(): void  { $this->resetPage(); }
+
+    public function sort(string $column): void
+    {
+        if (!in_array($column, ['nombre', 'temporada', 'categoria', 'partidos_count'])) {
+            return;
+        }
+        $this->sortDir = ($this->sortBy === $column && $this->sortDir === 'asc') ? 'desc' : 'asc';
+        $this->sortBy  = $column;
+        $this->resetPage();
+    }
 
     public function abrirCrear(): void
     {
@@ -93,11 +106,26 @@ class Index extends Component
 
     public function render()
     {
-        $torneos = Torneo::with(['temporada', 'categoria'])->withCount('partidos')
-            ->when($this->buscar,          fn ($q) => $q->where('nombre', 'like', "%{$this->buscar}%"))
-            ->when($this->filtroCategoria, fn ($q) => $q->where('categoria_id', $this->filtroCategoria))
-            ->when($this->filtroTemporada, fn ($q) => $q->where('temporada_id', $this->filtroTemporada))
-            ->orderByDesc('id')
+        $dir      = $this->sortDir === 'asc' ? 'asc' : 'desc';
+        $joinSort = in_array($this->sortBy, ['temporada', 'categoria']);
+
+        $torneos = Torneo::with(['temporada', 'categoria'])
+            ->when(!$joinSort, fn ($q) => $q->withCount('partidos'))
+            ->when($joinSort,  fn ($q) => $q->selectRaw('torneos.*, (SELECT COUNT(*) FROM partidos WHERE partidos.torneo_id = torneos.id) as partidos_count'))
+            ->when($this->buscar,          fn ($q) => $q->where('torneos.nombre', 'like', "%{$this->buscar}%"))
+            ->when($this->filtroCategoria, fn ($q) => $q->where('torneos.categoria_id', $this->filtroCategoria))
+            ->when($this->filtroTemporada, fn ($q) => $q->where('torneos.temporada_id', $this->filtroTemporada))
+            ->when($this->sortBy === 'temporada', fn ($q) =>
+                $q->leftJoin('temporadas', 'torneos.temporada_id', '=', 'temporadas.id')
+                  ->orderBy('temporadas.nombre', $dir)
+            )
+            ->when($this->sortBy === 'categoria', fn ($q) =>
+                $q->leftJoin('categorias', 'torneos.categoria_id', '=', 'categorias.id')
+                  ->orderBy('categorias.nombre', $dir)
+            )
+            ->when(!$joinSort, fn ($q) =>
+                $q->orderBy($this->sortBy === 'partidos_count' ? 'partidos_count' : 'torneos.' . $this->sortBy, $dir)
+            )
             ->paginate(15);
 
         $temporadas = Temporada::orderByDesc('id')->get();

@@ -11,6 +11,7 @@ use App\Models\Partido;
 use App\Models\Torneo;
 use App\Models\Tutor;
 use Illuminate\Support\Facades\Mail;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,9 +19,15 @@ class Index extends Component
 {
     use WithPagination;
 
-    public string $filtroTorneo   = '';
-    public string $buscarRival    = '';
+    public string $filtroTorneo    = '';
+    public string $buscarRival     = '';
     public string $filtroResultado = '';
+
+    public string $sortBy  = 'fecha';
+    public string $sortDir = 'desc';
+
+    public string $vista   = 'tabla';
+    public string $calMes  = '';
     public bool   $mostrarForm    = false;
     public ?int   $editandoId     = null;
 
@@ -50,9 +57,34 @@ class Index extends Component
         'hora.date_format'   => 'El formato de hora debe ser HH:MM.',
     ];
 
-    public function updatingFiltroTorneo(): void    { $this->resetPage(); }
-    public function updatingBuscarRival(): void      { $this->resetPage(); }
-    public function updatedFiltroResultado(): void   { $this->resetPage(); }
+    public function mount(): void
+    {
+        $this->calMes = now()->format('Y-m');
+    }
+
+    public function updatingFiltroTorneo(): void   { $this->resetPage(); }
+    public function updatingBuscarRival(): void     { $this->resetPage(); }
+    public function updatedFiltroResultado(): void  { $this->resetPage(); }
+
+    public function calAnterior(): void
+    {
+        $this->calMes = Carbon::createFromFormat('Y-m', $this->calMes)->subMonth()->format('Y-m');
+    }
+
+    public function calSiguiente(): void
+    {
+        $this->calMes = Carbon::createFromFormat('Y-m', $this->calMes)->addMonth()->format('Y-m');
+    }
+
+    public function sort(string $column): void
+    {
+        if (!in_array($column, ['fecha', 'torneo', 'rival', 'lugar', 'resultado'])) {
+            return;
+        }
+        $this->sortDir = ($this->sortBy === $column && $this->sortDir === 'asc') ? 'desc' : 'asc';
+        $this->sortBy  = $column;
+        $this->resetPage();
+    }
 
     public function abrirCrear(): void
     {
@@ -291,17 +323,49 @@ class Index extends Component
 
     public function render()
     {
+        $torneos = Torneo::orderByDesc('id')->get();
+        $equipo  = Equipo::actual();
+
+        if ($this->vista === 'calendario') {
+            [$year, $month] = explode('-', $this->calMes);
+
+            $partidosCal = Partido::with('torneo')
+                ->when($this->filtroTorneo,    fn ($q) => $q->where('torneo_id', $this->filtroTorneo))
+                ->when($this->buscarRival,     fn ($q) => $q->where('rival', 'like', "%{$this->buscarRival}%"))
+                ->when($this->filtroResultado, fn ($q) => $q->where('resultado', $this->filtroResultado))
+                ->whereYear('fecha', $year)
+                ->whereMonth('fecha', $month)
+                ->orderBy('fecha')->orderBy('hora')
+                ->get()
+                ->groupBy(fn ($p) => $p->fecha->format('Y-m-d'));
+
+            return view('livewire.admin.partidos.index', [
+                'partidos'    => collect(),
+                'torneos'     => $torneos,
+                'partidosCal' => $partidosCal,
+            ])->layout('layouts.admin', compact('equipo'));
+        }
+
+        $dir      = $this->sortDir === 'asc' ? 'asc' : 'desc';
         $partidos = Partido::with('torneo')
             ->when($this->filtroTorneo,    fn ($q) => $q->where('torneo_id', $this->filtroTorneo))
             ->when($this->buscarRival,     fn ($q) => $q->where('rival', 'like', "%{$this->buscarRival}%"))
             ->when($this->filtroResultado, fn ($q) => $q->where('resultado', $this->filtroResultado))
-            ->orderByDesc('fecha')
-            ->orderByDesc('hora')
+            ->when($this->sortBy === 'torneo', fn ($q) =>
+                $q->select('partidos.*')
+                  ->leftJoin('torneos', 'partidos.torneo_id', '=', 'torneos.id')
+                  ->orderBy('torneos.nombre', $dir)
+            )
+            ->when($this->sortBy !== 'torneo', fn ($q) =>
+                $q->orderBy('partidos.' . $this->sortBy, $dir)
+            )
+            ->when($this->sortBy === 'fecha', fn ($q) => $q->orderByDesc('partidos.hora'))
             ->paginate(15);
 
-        $torneos = Torneo::orderByDesc('id')->get();
-
-        return view('livewire.admin.partidos.index', compact('partidos', 'torneos'))
-            ->layout('layouts.admin', ['equipo' => Equipo::actual()]);
+        return view('livewire.admin.partidos.index', [
+            'partidos'    => $partidos,
+            'torneos'     => $torneos,
+            'partidosCal' => collect(),
+        ])->layout('layouts.admin', compact('equipo'));
     }
 }
