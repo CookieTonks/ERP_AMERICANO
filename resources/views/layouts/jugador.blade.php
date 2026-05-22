@@ -529,9 +529,108 @@
         transition: background .15s, border-color .15s !important;
     }
     .sd-legacy td button:not([style*="background-color"]):hover { background: var(--sd-tdbtn-bg-hover) !important; border-color: currentColor !important; }
+
+    /* ═══════════════════════════════════════════════════════
+       MOBILE HEADER + OVERLAY
+    ═══════════════════════════════════════════════════════ */
+    .sd-mobile-header {
+        display: none;
+        position: fixed; top: 0; left: 0; right: 0;
+        height: 52px; z-index: 997;
+        background: var(--sd-side-bg);
+        border-bottom: 1px solid var(--sd-side-line);
+        align-items: center; gap: 12px;
+        padding: 0 16px;
+    }
+    .sd-mobile-brand {
+        font-family: var(--sd-font-display);
+        font-size: 14px; letter-spacing: .06em;
+        text-transform: uppercase; color: var(--sd-side-fg);
+    }
+    .sd-hamburger {
+        background: rgba(255,255,255,.07);
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 7px; width: 34px; height: 34px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        color: rgba(255,255,255,.75); cursor: pointer;
+        transition: background .15s;
+    }
+    .sd-hamburger:hover { background: rgba(255,255,255,.13); }
+
+    .sd-side-overlay {
+        display: none;
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,.55);
+        z-index: 998;
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+    }
+    .sd-side-overlay.sd-open { display: block; }
+
+    /* ═══════════════════════════════════════════════════════
+       RESPONSIVE — MOBILE (≤768px)
+    ═══════════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+        .sd-mobile-header { display: flex; }
+
+        .sd-layout {
+            grid-template-columns: 1fr;
+            padding-top: 52px;
+        }
+
+        .sd-side {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: 260px; height: 100vh; z-index: 999;
+            transform: translateX(-260px);
+            transition: transform .25s cubic-bezier(.4,0,.2,1);
+        }
+        .sd-side.sd-open { transform: translateX(0); }
+
+        .sd-kpis { grid-template-columns: repeat(2, 1fr); }
+
+        .sd-content {
+            grid-template-columns: 1fr;
+            padding: 12px 14px 30px;
+        }
+
+        .sd-chart-wrap { grid-column: span 1; }
+
+        .sd-top { padding: 10px 14px; gap: 10px; }
+
+        .sd-h1 { font-size: 18px; }
+
+        .sd-date { display: none; }
+
+        .sd-search { display: none; }
+
+        .sd-legacy { padding: 14px 16px; }
+
+        .sd-legacy table {
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            white-space: nowrap;
+        }
+
+        .sd-legacy td, .sd-legacy th { white-space: nowrap; }
+
+        #sd-toasts { right: 12px; bottom: 16px; left: 12px; }
+        .sd-toast { min-width: unset; max-width: 100%; }
+    }
     </style>
 </head>
 <body>
+
+{{-- Mobile top bar --}}
+<div class="sd-mobile-header">
+    <button class="sd-hamburger" onclick="sdToggleSidebar()" aria-label="Menú">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+    </button>
+    <span class="sd-mobile-brand">{{ $equipo->nombre ?? 'ERP Americano' }}</span>
+</div>
+<div id="sd-overlay" class="sd-side-overlay" onclick="sdCloseSidebar()"></div>
 
 <div class="sd-layout">
 
@@ -678,6 +777,20 @@
         window.sdToast(e.detail.type || 'info', e.detail.message || '');
     });
 })();
+</script>
+
+<script>
+function sdToggleSidebar() {
+    document.querySelector('.sd-side').classList.toggle('sd-open');
+    document.getElementById('sd-overlay').classList.toggle('sd-open');
+}
+function sdCloseSidebar() {
+    document.querySelector('.sd-side').classList.remove('sd-open');
+    document.getElementById('sd-overlay').classList.remove('sd-open');
+}
+document.querySelectorAll('.sd-nav-item').forEach(function(el) {
+    el.addEventListener('click', sdCloseSidebar);
+});
 </script>
 </body>
 </html>
